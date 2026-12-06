@@ -31,8 +31,8 @@ jobs:
           HEADER
 
           for repo in $REPOS; do
-            # Check if repo has Pages enabled
-            if gh api "repos/${USERNAME}/${repo}/pages" --silent 2>/dev/null; then
+            # Only include repos whose Pages site has actually built (enabled-but-unbuilt sites 404)
+            if [ "$(gh api "repos/${USERNAME}/${repo}/pages" --jq .status 2>/dev/null)" = "built" ]; then
               echo "  <url><loc>https://${USERNAME}.github.io/${repo}/</loc><lastmod>${TODAY}</lastmod></url>" >> sitemap.xml
             fi
           done
